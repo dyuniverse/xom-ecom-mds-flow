@@ -1,0 +1,8 @@
+.venv/
+.env
+logs/
+.vscode/
+dwh_dir/
+temp/
+eda.py
+

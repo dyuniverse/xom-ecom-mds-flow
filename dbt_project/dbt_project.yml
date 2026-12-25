@@ -1,0 +1,29 @@
+name: 'dbt_xom_ecom_project'
+version: '1.0.0'
+
+profile: 'dbt_duckdb_mds_project'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:         # directories to be removed by `dbt clean`
+  - "target"
+  - "dbt_packages"
+
+models:
+  dbt_xom_ecom_project: # dbt project name
+    bronze:
+      +schema: bronze
+      +materialized: view
+    
+    silver:
+      +schema: silver
+      +materialized: view
+
+    gold:
+      +schema: gold
+      +materialized: table

@@ -1,0 +1,8 @@
+# CI copy/map file này thành profiles.yml trong thư mục --profiles-dir
+dbt_duckdb_mds_project:
+  target: ci
+  outputs:
+    ci:
+      type: duckdb
+      path: /tmp/xom_ecom.duckdb
+      threads: 1

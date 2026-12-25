@@ -1,0 +1,13 @@
+[project]
+name = "xom-ecom-mds"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "dbt-core==1.11.14",
+    "dbt-duckdb>=1.11.1",
+    "dlt[duckdb]>=1.33.0",
+    "pandas>=3.1.2",
+    "pymssql>=2.4.7",
+    "python-dotenv>=1.2.4",
+    "sqlalchemy>=2.1.10",
+]

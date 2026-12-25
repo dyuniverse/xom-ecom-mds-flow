@@ -1,0 +1,26 @@
+# ==============================================================================
+# Mục đích file:
+#   Mount trực tiếp dbt_project và thư mục chứa file DuckDB vào các service
+#   của Airflow (Astro CLI local) để giữ đồng bộ code & dữ liệu.
+# Lý do:
+#   - Tránh copy-paste dbt_project vào dags/ gây trùng lặp và lệch phiên bản.
+#   - Mọi cập nhật model/SQL/test trên host được phản ánh vào container.
+# ==============================================================================
+services:
+  scheduler:
+    volumes:
+      - ../dbt_project:/usr/local/airflow/dags/dbt/dbt_project
+      - /home/nlbduy/_projects/xom_ecom_mds/dwh_dir:/home/nlbduy/_projects/xom_ecom_mds/dwh_dir
+      - ~/.dbt/profiles.yml:/usr/local/airflow/dags/dbt/profiles.yml
+
+  webserver:
+    volumes:
+      - ../dbt_project:/usr/local/airflow/dags/dbt/dbt_project
+      - /home/nlbduy/_projects/xom_ecom_mds/dwh_dir:/home/nlbduy/_projects/xom_ecom_mds/dwh_dir
+      - ~/.dbt/profiles.yml:/usr/local/airflow/dags/dbt/profiles.yml
+
+  triggerer:
+    volumes:
+      - ../dbt_project:/usr/local/airflow/dags/dbt/dbt_project
+      - /home/nlbduy/_projects/xom_ecom_mds/dwh_dir:/home/nlbduy/_projects/xom_ecom_mds/dwh_dir
+      - ~/.dbt/profiles.yml:/usr/local/airflow/dags/dbt/profiles.yml

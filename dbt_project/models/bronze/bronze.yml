@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: brz_ecom_sales
+    description: "Cleaned order-line sales data from raw.ecom_sales without dlt metadata columns."
+    columns:
+      - name: row_id
+        description: "Order line identifier."
+        tests:
+          - not_null
+          - unique
+      - name: order_id
+        tests:
+          - not_null
+      - name: order_date
+        tests:
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+      - name: region_code
+        tests:
+          - not_null
+      - name: product_code
+        tests:
+          - not_null
+      - name: quantity
+        tests:
+          - not_null
+      - name: sales
+        tests:
+          - not_null
+      - name: discount_perc
+        tests:
+          - not_null
+      - name: profit
+        tests:
+          - not_null
+
+  - name: brz_customer
+    description: "Cleaned customer records from raw.customer without dlt metadata columns."
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - unique
+      - name: email_address
+        tests:
+          - unique
+
+  - name: brz_product
+    description: "Cleaned product records from raw.product without dlt metadata columns."
+    columns:
+      - name: product_code
+        tests:
+          - not_null
+          - unique
+      - name: product_name
+        tests:
+          - not_null
+      - name: category
+        tests:
+          - not_null
+      - name: sub_category
+        tests:
+          - not_null
+
+  - name: brz_region
+    description: "Cleaned region and geographic coordinates from raw.region without dlt metadata columns."
+    columns:
+      - name: region_code
+        tests:
+          - not_null
+          - unique
+      - name: city
+        tests:
+          - not_null
+      - name: state
+        tests:
+          - not_null
+      - name: country
+        tests:
+          - not_null
+      - name: country_latitude
+        tests:
+          - not_null
+      - name: country_longitude
+        tests:
+          - not_null
+      - name: region
+        tests:
+          - not_null
+      - name: market
+        tests:
+          - not_null
