@@ -1,0 +1,62 @@
+name: dbt CI 
+
+on:
+  pull_request:
+    branches: [main]  # Chỉ tự chạy CI khi mở/cập nhật PR nhắm vào nhánh main
+    paths: # Điều kiện chạy CI
+      - "dbt_project/**"  # Có thay đổi ở dbt_project mới chạy CI
+      - "scripts/bootstrap_ci_duckdb.py"  # Đổi script dựng DB tạm cũng kích hoạt CI
+      - ".github/workflows/dbt_ci.yml"  # Đổi chính file workflow cũng chạy lại để verify
+  workflow_dispatch:  # Cho phép bấm "Run workflow" thủ công trên GitHub để test/debug
+
+concurrency:
+  group: dbt-ci-${{ github.ref }}  # Gom các run CI theo từng branch/PR để tránh chạy chồng chéo
+  cancel-in-progress: true  # Có commit mới đẩy lên PR thì hủy run cũ đang chạy cho đỡ tốn time runner
+
+jobs:
+  dbt-ci:
+    runs-on: ubuntu-latest  # Chạy trên runner Linux sạch (ephemeral, tự hủy sau khi xong)
+    env:
+      # Biến env cấp job
+
+    steps:
+      # Task 1: Kéo toàn bộ code repo về thư mục làm việc của runner
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Task 2: Cài Python 3.11 trên runner để chạy script bootstrap và dbt
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Task 3: Cài đúng phiên bản dbt-core, adapter DuckDB và requests để tải Parquet
+      - name: Install dbt and dependencies
+        run: |
+          python -m pip install --upgrade pip  # Tránh cảnh báo/xung đột pip cũ trên image runner
+          pip install dbt-core==1.11.14 dbt-duckdb requests  # Đồng bộ bản dbt với môi trường build
+
+      # Task 4: Tải 4 file Parquet từ Supabase private bucket và dựng /tmp/xom_ecom.duckdb
+      - name: Bootstrap temp DuckDB from Supabase Parquet
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}  # URL project Supabase
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}  # Key có quyền đọc bucket
+          SUPABASE_BUCKET: ${{ secrets.SUPABASE_BUCKET }}  # Tên bucket chứa các file fixtures
+          DBT_DUCKDB_PATH: ${{ secrets.DBT_DUCKDB_PATH }}  # Đường dẫn DB tạm
+        run: python scripts/bootstrap_ci_duckdb.py
+
+      # Task 5: Map ci_profiles.yml thành profiles.yml vì dbt mặc định tìm đúng tên này trong --profiles-dir
+      - name: Prepare profiles.yml from ci_profiles.yml
+        run: |
+          mkdir -p /tmp/dbt_profiles  # Tạo thư mục chứa profile tạm cho CI
+          cp dbt_project/ci_profiles.yml /tmp/dbt_profiles/profiles.yml # Copy dbt_project/ci_profiles.yml thành profiles.yml trong folder vừa tạo bên trên
+
+      # Task 6: Tải các package dbt khai báo trong packages.yml trước khi build
+      - name: dbt deps
+        working-directory: dbt_project  # Khai báo working dir
+        run: dbt deps --profiles-dir /tmp/dbt_profiles --target ci
+
+      # Task 7: Chạy toàn bộ model + seed + snapshot + test trên DB tạm ở target ci
+      - name: dbt build
+        working-directory: dbt_project
+        run: dbt build --profiles-dir /tmp/dbt_profiles --target ci
