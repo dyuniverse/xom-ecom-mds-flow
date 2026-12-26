@@ -36,7 +36,7 @@ from dates
 select
 	order_date,
 	sum(sales) as sales
-from dev_silver.slv_ecom_sales
+from sales
 group by order_date
 )
 , base as(-- tính sales cho mỗi year_month
