@@ -1,7 +1,7 @@
 name: dbt CI 
 
 on:
-  pull_request:
+  pull_request: # Chạy CI khi có PR
     branches: [main]  # Chỉ tự chạy CI khi mở/cập nhật PR nhắm vào nhánh main
     paths: # Điều kiện chạy CI
       - "dbt_project/**"  # Có thay đổi ở dbt_project mới chạy CI
@@ -16,8 +16,6 @@ concurrency:
 jobs:
   dbt-ci:
     runs-on: ubuntu-latest  # Chạy trên runner Linux sạch (ephemeral, tự hủy sau khi xong)
-    env:
-      # Biến env cấp job
 
     steps:
       # Task 1: Kéo toàn bộ code repo về thư mục làm việc của runner
